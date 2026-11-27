@@ -309,6 +309,126 @@ function closeQR() {
   if (els.qrModal) els.qrModal.classList.remove("active");
 }
 
+// === RENDER & FILTER (migrated from script.js) ===
+
+function applyFilter() {
+  const q = (els.search && els.search.value ? els.search.value : "").toLowerCase().trim();
+  state.filtered = !q
+    ? state.peserta.slice()
+    : state.peserta.filter((p) =>
+        [p.nama, p.nim, p.id].some((v) =>
+          String(v || "").toLowerCase().includes(q),
+        ),
+      );
+
+  const total = state.peserta.length;
+  const hadir = state.peserta.filter((p) => p.hadir).length;
+  const percent = total ? Math.round((hadir / total) * 100) : 0;
+
+  if (els.statTotal) els.statTotal.textContent = total;
+  if (els.statHadir) els.statHadir.textContent = hadir;
+  if (els.statBelum) els.statBelum.textContent = total - hadir;
+  if (els.statPercent) els.statPercent.textContent = percent + "%";
+  if (els.settingTotal) els.settingTotal.textContent = total;
+  if (els.settingHadir) els.settingHadir.textContent = hadir;
+  if (els.pesertaCount) els.pesertaCount.textContent = `${state.filtered.length} peserta`;
+
+  renderList();
+  renderStream();
+}
+
+function renderList() {
+  if (!els.list) return;
+  if (!state.filtered.length) {
+    els.list.innerHTML = `<div class="bg-surface-container-lowest rounded-xl p-space-md text-center text-on-surface-variant font-body-sm">Tidak ada peserta</div>`;
+    return;
+  }
+
+  els.list.innerHTML = state.filtered
+    .map(
+      (p) => `
+      <div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex items-center justify-between gap-space-sm">
+        <div class="flex items-center gap-space-sm min-w-0 flex-1">
+          <div class="w-10 h-10 rounded-full ${p.hadir ? "bg-secondary-fixed text-on-secondary-fixed" : "bg-primary-fixed text-on-primary-fixed"} flex items-center justify-center font-headline-sm text-headline-sm shrink-0">
+            ${esc(initials(p.nama))}
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline-sm text-headline-sm text-on-surface truncate">${esc(p.nama)}</span>
+            <span class="font-code-scanner text-code-scanner text-on-surface-variant truncate">
+              NIM: ${esc(p.nim)} • ${esc(p.level)}
+            </span>
+          </div>
+        </div>
+        <div class="flex items-center gap-space-xs shrink-0">
+          <div class="flex flex-col items-end">
+            <span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm font-semibold ${
+              p.hadir
+                ? "bg-secondary-fixed text-on-secondary-fixed"
+                : "bg-surface-container-high text-on-surface-variant"
+            }">${p.hadir ? "Hadir" : "Belum"}</span>
+            <span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">${esc(p.jam || "-")}</span>
+          </div>
+          <button type="button" class="btn-qr w-9 h-9 rounded-lg bg-surface-container-low text-on-surface-variant flex items-center justify-center active:scale-95 transition-transform" data-id="${esc(p.id)}" aria-label="Tampilkan QR ${esc(p.nama)}">
+            <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
+          </button>
+        </div>
+      </div>`,
+    )
+    .join("");
+}
+
+function renderStream() {
+  if (!els.recentScans) return;
+  const recent = state.peserta
+    .filter((p) => p.hadir)
+    .sort((a, b) => String(b.jam || "").localeCompare(String(a.jam || "")))
+    .slice(0, 5);
+
+  if (!recent.length) {
+    els.recentScans.innerHTML = `<div class="bg-surface-container-lowest rounded-xl p-space-md text-center text-on-surface-variant font-body-sm">Belum ada absensi</div>`;
+    return;
+  }
+
+  els.recentScans.innerHTML = recent
+    .map(
+      (p, i) => `
+      <div class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex items-center justify-between gap-space-sm">
+        <div class="flex items-center gap-space-sm min-w-0">
+          <div class="w-10 h-10 rounded-full ${i % 2 ? "bg-secondary-fixed text-on-secondary-fixed" : "bg-primary-fixed text-on-primary-fixed"} flex items-center justify-center font-headline-sm text-headline-sm shrink-0">
+            ${esc(initials(p.nama))}
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-headline-sm text-headline-sm text-on-surface truncate">${esc(p.nama)}</span>
+            <span class="font-code-scanner text-code-scanner text-on-surface-variant truncate">
+              NIM: ${esc(p.nim)} • ${esc(p.level)}
+            </span>
+          </div>
+        </div>
+        <div class="flex flex-col items-end shrink-0">
+          <span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">${esc(p.jam || "-")}</span>
+          <span class="font-label-sm text-label-sm text-secondary mt-0.5">Hadir</span>
+        </div>
+      </div>`,
+    )
+    .join("");
+}
+
+function showVerified(p, jam, latency) {
+  if (els.vInitial) els.vInitial.textContent = initials(p.nama);
+  if (els.vNama) els.vNama.textContent = p.nama;
+  if (els.vNim) els.vNim.textContent = "NIM: " + (p.nim || "-");
+  if (els.vId) els.vId.textContent = p.id;
+  if (els.vJam) els.vJam.textContent = jam + " WIB";
+  if (els.vLatency) els.vLatency.textContent = "Latensi " + (latency / 1000).toFixed(1) + "s";
+  if (els.verifiedCard) els.verifiedCard.hidden = false;
+}
+
+async function refreshData() {
+  if (els.status) setStatus("Memuat ulang data...", "info");
+  const ok = await muatPeserta();
+  if (els.status) setStatus(ok ? "Data diperbarui." : "Gagal memperbarui data.", ok ? "info" : "error");
+}
+
 // === EVENT LISTENERS ===
 
 // Tombol shutter (start/stop scan)
