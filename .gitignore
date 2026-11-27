@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Environment / secrets
+.env
+.env.*
+.prd.md
+*.secret
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & temp
+*.log
+npm-debug.log*
+/tmp/
+.opencode/
+
+# Build artifacts (jika ada nanti)
+dist/
+build/
+.cache/

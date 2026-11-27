@@ -34,8 +34,9 @@ window.onAbsenSuccess = window.onAbsenSuccess ||
   };
 
 window.onAbsenFail = window.onAbsenFail ||
-  function(error, id) {
-    if (els.status) setStatus("❌ " + error, "error");
+  function(result, id) {
+    const msg = (result && result.error) ? result.error : String(result);
+    if (els.status) setStatus("❌ " + msg, "error");
     vibrate([100, 50, 100]);
   };
 
@@ -49,16 +50,6 @@ window.onAbsenLoading = window.onAbsenLoading ||
   function(p, id) {
     if (els.status) setStatus("⏳ Mencatat kehadiran...", "info");
   };
-
-// === Helper dari app.js (tidak diredefine) ===
-// const $ = (id) => document.getElementById(id);
-// const API_URL = ...; // dari app.js
-// const state = { peserta, filtered, scanning, cameraFacing, torch, lastSync, recentScans }; // dari app.js
-// const esc = ...; // dari app.js
-// const initials = ...; // dari app.js
-// const vibrate = ...; // dari app.js
-// async function muatPeserta() /* dari app.js */;
-// async function catatAbsen(rawId) /* dari app.js */;
 
 // === Elemen DOM - guarded null (els.* bisa null jika Task3 menghapus view-peserta) ===
 const els = {

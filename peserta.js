@@ -1,9 +1,6 @@
-// peserta.js — Halaman Peserta (desain.html)
-// Dependencies dari app.js: API_URL, state, esc, initials, vibrate, muatPeserta, catatAbsen, openQR, closeQR
-
 // === State tambahan ===
-state.filterStatus = "all";   // all | hadir | belum
-state.filterLevel = "all";    // all | pemula | lanjutan
+state.filterStatus = "all"; 
+state.filterLevel = "all"; 
 state.currentPage = 1;
 state.pageSize = 6;
 
@@ -32,9 +29,10 @@ const els = {
 };
 
 // === Sync hooks dari app.js ===
-window.onDataLoaded = function (ok, err) {
-  if (!ok) {
-    if (els.attendeeList) els.attendeeList.innerHTML = `<div class="bg-surface-container-lowest rounded-xl p-space-md text-center text-error font-body-sm">Gagal memuat data</div>`;
+window.onDataLoaded = function (incoming, err) {
+  if (err) {
+    if (els.attendeeList)
+      els.attendeeList.innerHTML = `<div class="bg-surface-container-lowest rounded-xl p-space-md text-center text-error font-body-sm">Gagal memuat data</div>`;
     return;
   }
   applyFilter();
@@ -66,11 +64,14 @@ window.onAbsenLoading = function (p) {
 // === Clock ===
 function tickClock() {
   if (!els.liveClock) return;
-  const now = new Date();
-  const h = String(now.getHours()).padStart(2, "0");
-  const m = String(now.getMinutes()).padStart(2, "0");
-  const s = String(now.getSeconds()).padStart(2, "0");
-  els.liveClock.textContent = `${h}:${m}:${s} WIB`;
+  const jam = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).format(new Date());
+  els.liveClock.textContent = jam + " WIB";
 }
 tickClock();
 setInterval(tickClock, 1000);
@@ -104,9 +105,19 @@ function initialsFor(p) {
 
 // === Filter ===
 function applyFilter() {
-  const q = (els.searchInput && els.searchInput.value ? els.searchInput.value : "").toLowerCase().trim();
+  const q = (
+    els.searchInput && els.searchInput.value ? els.searchInput.value : ""
+  )
+    .toLowerCase()
+    .trim();
   state.filtered = state.peserta.filter((p) => {
-    const matchQ = !q || [p.nama, p.nim, p.id].some((v) => String(v || "").toLowerCase().includes(q));
+    const matchQ =
+      !q ||
+      [p.nama, p.nim, p.id].some((v) =>
+        String(v || "")
+          .toLowerCase()
+          .includes(q),
+      );
     const matchStatus =
       state.filterStatus === "all" ||
       (state.filterStatus === "hadir" && p.hadir) ||
@@ -139,7 +150,9 @@ function renderMetrics() {
   if (els.metricBelum) els.metricBelum.textContent = belum;
   if (els.metricPercent) els.metricPercent.textContent = `Capai: ${percent}%`;
   if (els.metricProgress) els.metricProgress.style.width = percent + "%";
-  if (els.metricStatus) els.metricStatus.textContent = percent >= 65 ? "Melampaui target" : "Di bawah target";
+  if (els.metricStatus)
+    els.metricStatus.textContent =
+      percent >= 65 ? "Melampaui target" : "Di bawah target";
 }
 
 // === Render list (cards) ===
@@ -153,22 +166,27 @@ function renderList() {
     return;
   }
 
-  els.attendeeList.innerHTML = page.map((p) => {
-    const hadir = p.hadir;
-    const border = hadir ? "border-l-secondary-fixed" : "border-l-tertiary-fixed";
-    const avatarBg = hadir ? "bg-secondary-fixed text-on-secondary-fixed" : "bg-surface-container-high text-on-surface-variant";
-    const statusBadge = hadir
-      ? `<span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold flex items-center gap-1 whitespace-nowrap shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Hadir ${esc(p.jam || "")}</span>`
-      : `<span class="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1 whitespace-nowrap shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Belum Hadir</span>`;
-    const idColor = hadir ? "text-primary" : "text-on-surface-variant";
-    const pct = levelPercent(p.level);
-    const levelColor = hadir ? "text-primary" : "text-on-surface-variant";
-    const barColor = hadir ? "bg-primary-container" : "bg-outline";
-    const manualBtn = hadir
-      ? ""
-      : `<button class="btn-absen min-h-[44px] px-3 py-1.5 bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md rounded-lg flex items-center gap-1.5 transition-all shadow-sm active:scale-95" data-id="${esc(p.id)}" type="button"><span class="material-symbols-outlined text-[18px]">how_to_reg</span><span>Absen Manual</span></button>`;
+  els.attendeeList.innerHTML = page
+    .map((p) => {
+      const hadir = p.hadir;
+      const border = hadir
+        ? "border-l-secondary-fixed"
+        : "border-l-tertiary-fixed";
+      const avatarBg = hadir
+        ? "bg-secondary-fixed text-on-secondary-fixed"
+        : "bg-surface-container-high text-on-surface-variant";
+      const statusBadge = hadir
+        ? `<span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold flex items-center gap-1 whitespace-nowrap shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Hadir ${esc(p.jam || "")}</span>`
+        : `<span class="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1 whitespace-nowrap shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Belum Hadir</span>`;
+      const idColor = hadir ? "text-primary" : "text-on-surface-variant";
+      const pct = levelPercent(p.level);
+      const levelColor = hadir ? "text-primary" : "text-on-surface-variant";
+      const barColor = hadir ? "bg-primary-container" : "bg-outline";
+      const manualBtn = hadir
+        ? ""
+        : `<button class="btn-absen min-h-[44px] px-3 py-1.5 bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md rounded-lg flex items-center gap-1.5 transition-all shadow-sm active:scale-95" data-id="${esc(p.id)}" type="button"><span class="material-symbols-outlined text-[18px]">how_to_reg</span><span>Absen Manual</span></button>`;
 
-    return `
+      return `
     <article class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm transition-transform active:scale-[0.99] border-l-4 ${border}">
       <div class="flex items-start justify-between gap-space-sm">
         <div class="flex items-center gap-space-sm min-w-0">
@@ -199,7 +217,8 @@ function renderList() {
         </div>
       </div>
     </article>`;
-  }).join("");
+    })
+    .join("");
 
   // event delegation handled once globally
 }
@@ -235,7 +254,9 @@ function updateChipCounts() {
   const hadirChip = document.querySelector('.filter-chip[data-filter="hadir"]');
   const belumChip = document.querySelector('.filter-chip[data-filter="belum"]');
   if (allChip) {
-    const s = allChip.querySelector("span.bg-on-primary\\/20, span.bg-surface-container");
+    const s = allChip.querySelector(
+      "span.bg-on-primary\\/20, span.bg-surface-container",
+    );
     if (s) s.textContent = total;
   }
   if (hadirChip) {
@@ -308,10 +329,16 @@ filterChips.forEach((chip) => {
       // reset level? keep
       filterChips.forEach((c) => {
         c.classList.remove("bg-primary", "text-on-primary");
-        c.classList.add("bg-surface-container-lowest", "text-on-surface-variant");
+        c.classList.add(
+          "bg-surface-container-lowest",
+          "text-on-surface-variant",
+        );
       });
       chip.classList.add("bg-primary", "text-on-primary");
-      chip.classList.remove("bg-surface-container-lowest", "text-on-surface-variant");
+      chip.classList.remove(
+        "bg-surface-container-lowest",
+        "text-on-surface-variant",
+      );
     } else if (filter === "skill") {
       // cycle level filter
       if (state.filterLevel === "all") state.filterLevel = "pemula";
@@ -319,7 +346,10 @@ filterChips.forEach((chip) => {
       else state.filterLevel = "all";
       const label = chip.querySelector("span:nth-child(2)");
       if (label) {
-        label.textContent = state.filterLevel === "all" ? "Level: Pemula / Lanjutan" : `Level: ${state.filterLevel.charAt(0).toUpperCase() + state.filterLevel.slice(1)}`;
+        label.textContent =
+          state.filterLevel === "all"
+            ? "Level: Pemula / Lanjutan"
+            : `Level: ${state.filterLevel.charAt(0).toUpperCase() + state.filterLevel.slice(1)}`;
       }
     }
     applyFilter();
@@ -341,14 +371,29 @@ document.addEventListener("keydown", (e) => {
 
 // === Ekspor CSV ===
 // tambahkan tombol handler: cari tombol "Ekspor CSV"
-const exportBtn = Array.from(document.querySelectorAll("button")).find((b) => /ekspor csv/i.test(b.textContent || ""));
+const exportBtn = Array.from(document.querySelectorAll("button")).find((b) =>
+  /ekspor csv/i.test(b.textContent || ""),
+);
 if (exportBtn) {
   exportBtn.addEventListener("click", () => {
+    const safe = (v) => {
+      const s = String(v ?? "");
+      return /^[=+\-@]/.test(s) ? "'" + s : s;
+    };
     const rows = [["ID", "Nama", "NIM", "Level", "Hadir", "Jam"]];
     state.peserta.forEach((p) => {
-      rows.push([p.id, p.nama, p.nim, p.level, p.hadir ? "Hadir" : "Belum", p.jam || ""]);
+      rows.push([
+        safe(p.id),
+        safe(p.nama),
+        safe(p.nim),
+        safe(p.level),
+        p.hadir ? "Hadir" : "Belum",
+        safe(p.jam || ""),
+      ]);
     });
-    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv = rows
+      .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

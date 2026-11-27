@@ -1,12 +1,6 @@
-// ============================================================
-// SHARED DATA LAYER for absensi.hima.id
-// Extracted from script.js - data logic only
-// This file is included by both index.html and peserta.html
-// ============================================================
-
 // API Configuration
 const API_URL =
-  "https://script.google.com/macros/s/AKfycbwtNK2zAqpei61Cs_GV27TvsvWYYxzruqzGcHzNQSPKLv5EA26QfrAP6i0-W75a2QBS/exec";
+  "https://script.google.com/macros/s/AKfycbyezGhuRiMKNLJHaI1NgMLmofcid0u8RDWlBGMTiB2BR_QCJz4YI9_bK_kmMD-4DWuZ/exec";
 
 // Selector helper
 const $ = (id) => document.getElementById(id);
@@ -24,27 +18,25 @@ const state = {
 
 // HTML escaping
 const esc = (v) =>
-  String(v ?? "").replace(
-    /[&<>"']/g,
-    (c) =>
-      ({
-        "&": "&",
-        "<": "<",
-        ">": ">",
-        '"': "",
-        "'": "'"
-      })[c],
-  );
+  String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 // Compute initials from name
-const initials = (nama) =>
-  String(nama || "?")
+const initials = (nama) => {
+  const parts = String(nama || "?")
     .trim()
     .split(/\s+/)
+    .filter(Boolean)
     .slice(0, 2)
-    .map((w) => w[0])
+    .map((w) => w[0] || "")
     .join("")
-    .toUpperCase() || "?";
+    .toUpperCase();
+  return parts || "?";
+};
 
 // Vibration API
 const vibrate = (pattern) => navigator.vibrate && navigator.vibrate(pattern);
@@ -58,15 +50,8 @@ async function muatPeserta() {
     const data = await res.json();
     if (data.error) throw new Error(data.error);
     const incoming = data.peserta || [];
-
-    // Upgrade local hadir ke server hadir jika server sudah mencatat
-    const local = new Map(state.peserta.map((p) => [p.id, p]));
-    state.peserta = incoming.map((p) => {
-      const old = local.get(p.id);
-      return old && old.hadir && !p.hadir
-        ? { ...p, hadir: true, jam: old.jam }
-        : p;
-    });
+    // Server adalah sumber kebenaran; jangan pertahankan status lokal yang belum tercatat server.
+    state.peserta = incoming;
 
     state.lastSync = new Date();
 
@@ -134,11 +119,11 @@ async function catatAbsen(rawId) {
         p.hadir = true;
         if (result.jam) p.jam = result.jam;
       }
-      if (window.onAbsenFail) window.onAbsenFail(result.error, p.id);
+      if (window.onAbsenFail) window.onAbsenFail({ error: result.error, jam: result.jam }, p.id);
     }
   } catch (err) {
     console.error(err);
-    if (window.onAbsenError) window.onAbsenError("network", err);
+    if (window.onAbsenError) window.onAbsenError(err);
   }
 }
 
