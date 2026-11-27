@@ -59,6 +59,7 @@ const els = {
   scanState: $("scanState"),
   scanPulse: $("scanPulse"),
   shutterIcon: $("shutterIcon"),
+  btnShutter: $("btnShutter"),
   btnFlash: $("btnFlash"),
   btnLens: $("btnLens"),
   lensLabel: $("lensLabel"),

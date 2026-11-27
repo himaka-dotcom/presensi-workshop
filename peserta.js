@@ -18,6 +18,8 @@ const els = {
   metricTotal2: $("metric-total2"),
   metricHadir: $("metric-hadir"),
   metricBelum: $("metric-belum"),
+  metricHadirPct: $("metric-hadir-pct"),
+  metricBelumPct: $("metric-belum-pct"),
   metricPercent: $("metric-percent"),
   metricProgress: $("metric-progress"),
   metricStatus: $("metric-status"),
@@ -148,6 +150,9 @@ function renderMetrics() {
   if (els.metricTotal2) els.metricTotal2.textContent = total;
   if (els.metricHadir) els.metricHadir.textContent = hadir;
   if (els.metricBelum) els.metricBelum.textContent = belum;
+  const belumPercent = total ? Math.round((belum / total) * 100) : 0;
+  if (els.metricHadirPct) els.metricHadirPct.textContent = percent + "%";
+  if (els.metricBelumPct) els.metricBelumPct.textContent = belumPercent + "%";
   if (els.metricPercent) els.metricPercent.textContent = `Capai: ${percent}%`;
   if (els.metricProgress) els.metricProgress.style.width = percent + "%";
   if (els.metricStatus)
