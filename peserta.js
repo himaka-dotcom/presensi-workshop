@@ -231,13 +231,6 @@ function updateChipCounts() {
   const total = state.peserta.length;
   const hadir = state.peserta.filter((p) => p.hadir).length;
   const belum = total - hadir;
-  const chips = document.querySelectorAll(".filter-chip");
-  chips.forEach((chip) => {
-    const filter = chip.getAttribute("data-filter");
-    const countSpan = chip.querySelector("span:last-child, span.bg-surface-container, span.bg-on-primary\\/20");
-    // fallback: find the small rounded span
-  });
-  // Update known chips by data-filter
   const allChip = document.querySelector('.filter-chip[data-filter="all"]');
   const hadirChip = document.querySelector('.filter-chip[data-filter="hadir"]');
   const belumChip = document.querySelector('.filter-chip[data-filter="belum"]');
