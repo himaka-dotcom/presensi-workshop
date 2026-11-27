@@ -119,18 +119,19 @@ async function catatAbsen(rawId) {
     });
     const result = await res.json();
     const latency = Math.max(1, Math.round(performance.now() - t0));
+    const jam = result.jam || result.Jam || null;
 
     if (result.success) {
       p.hadir = true;
-      p.jam = result.jam;
-      if (window.onAbsenSuccess) window.onAbsenSuccess(p, result.jam, latency);
+      p.jam = jam;
+      if (window.onAbsenSuccess) window.onAbsenSuccess(p, jam, latency);
     } else {
       // Server says already checked in
-      if (result.error === "Sudah absen") {
+      if (result.error && /sudah absen/i.test(result.error)) {
         p.hadir = true;
-        if (result.jam) p.jam = result.jam;
+        if (jam) p.jam = jam;
       }
-      if (window.onAbsenFail) window.onAbsenFail({ error: result.error, jam: result.jam }, p.id);
+      if (window.onAbsenFail) window.onAbsenFail({ error: result.error, jam }, p.id);
     }
   } catch (err) {
     console.error(err);

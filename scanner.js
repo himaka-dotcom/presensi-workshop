@@ -26,9 +26,12 @@ window.onAbsenSuccess = window.onAbsenSuccess ||
     if (els.vNama) els.vNama.textContent = p.nama;
     if (els.vNim) els.vNim.textContent = "NIM: " + (p.nim || "-");
     if (els.vId) els.vId.textContent = p.id;
-    if (els.vJam) els.vJam.textContent = jam + " WIB";
+    if (els.vJam) els.vJam.textContent = (jam || "-") + " WIB";
     if (els.vLatency) els.vLatency.textContent =
       "Latensi " + (latency / 1000).toFixed(1) + "s";
+    // Status sukses (gantikan "Mencatat kehadiran...")
+    if (els.status) setStatus("✅ " + (p.nama || "Peserta") + " hadir", "success");
+    vibrate && vibrate(200);
     // Perbarui stats & daftar
     if (typeof applyFilter === "function") applyFilter();
   };
