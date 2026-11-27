@@ -127,7 +127,7 @@ async function catatAbsen(rawId) {
     if (result.success) {
       p.hadir = true;
       p.jam = result.jam;
-      if (window.onAbsenSuccess) window.onAbsenSuccess(result.jam, latency);
+      if (window.onAbsenSuccess) window.onAbsenSuccess(p, result.jam, latency);
     } else {
       // Server says already checked in
       if (result.error === "Sudah absen") {
