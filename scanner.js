@@ -7,13 +7,13 @@
 window.onDataLoaded = window.onDataLoaded ||
   function(incoming, error) {
     if (error) {
-      if (els.status) setSync(false, "Offline");
+      setSync(false, "Offline");
       if (els.status) setStatus("Gagal memuat data.", "error");
     } else {
+      setSync(true, "Online / Sync");
       // Update ringkasan peserta dari data yang baru dimuat
-      if (els.statTotal) els.statTotal.textContent = incoming.length || 0;
-      if (els.settingTotal) els.settingTotal.textContent = incoming.length || 0;
-      if (els.pesertaCount) els.pesertaCount.textContent = "0 peserta";
+      if (els.statTotal) els.statTotal.textContent = (incoming || []).length || 0;
+      if (els.settingTotal) els.settingTotal.textContent = (incoming || []).length || 0;
       if (typeof applyFilter === "function") applyFilter();
     }
   };
