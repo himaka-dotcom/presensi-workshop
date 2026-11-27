@@ -49,7 +49,18 @@ async function muatPeserta() {
     const res = await fetch(API_URL + "?action=list", { cache: "no-store" });
     const data = await res.json();
     if (data.error) throw new Error(data.error);
-    const incoming = data.peserta || [];
+    const incoming = (data.peserta || []).map((x) => ({
+      ...x,
+      // Normalisasi nama field agar frontend tidak bergantung pada kapitalisasi backend/sheet.
+      hadir:
+        x.hadir === true ||
+        x.Kehadiran === true ||
+        x.Kehadairan === true ||
+        String(x.hadir ?? x.Kehadiran ?? x.Kehadairan ?? "").toUpperCase() ===
+          "TRUE",
+      jam: x.jam || x.Jam || (x.jam === "" ? null : x.jam) || null,
+      level: x.level || x.Level || x["Pengalaman HTML/CSS"] || "-",
+    }));
     // Server adalah sumber kebenaran; jangan pertahankan status lokal yang belum tercatat server.
     state.peserta = incoming;
 
