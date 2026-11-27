@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Absensi Workshop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "inverse-surface": "#2d3133",
+              "on-tertiary-fixed-variant": "#6d3a00",
+              "secondary-fixed-dim": "#4bddb7",
+              "surface-container-lowest": "#ffffff",
+              "on-tertiary-container": "#fff6f1",
+              "surface-container-highest": "#e0e3e5",
+              "on-background": "#191c1e",
+              "surface-dim": "#d8dadc",
+              "tertiary-container": "#ab5e00",
+              "secondary-fixed": "#6dfad2",
+              "primary-fixed": "#e4dfff",
+              "outline-variant": "#c8c4d7",
+              "on-tertiary": "#ffffff",
+              secondary: "#006b55",
+              "surface-variant": "#e0e3e5",
+              "surface-container-low": "#f2f4f6",
+              tertiary: "#874900",
+              "on-secondary": "#ffffff",
+              "tertiary-fixed-dim": "#ffb77a",
+              "primary-container": "#6c5ce7",
+              surface: "#f7f9fb",
+              "tertiary-fixed": "#ffdcc2",
+              "inverse-primary": "#c6bfff",
+              "on-surface-variant": "#474554",
+              "on-primary-container": "#faf6ff",
+              "secondary-container": "#6dfad2",
+              "on-primary-fixed": "#160066",
+              "on-primary-fixed-variant": "#4029ba",
+              primary: "#5341cd",
+              "on-tertiary-fixed": "#2e1500",
+              "surface-container-high": "#e6e8ea",
+              "surface-container": "#eceef0",
+              "on-secondary-fixed": "#002018",
+              "on-surface": "#191c1e",
+              "inverse-on-surface": "#eff1f3",
+              "error-container": "#ffdad6",
+              "on-error": "#ffffff",
+              "on-secondary-container": "#00725b",
+              "surface-bright": "#f7f9fb",
+              "on-secondary-fixed-variant": "#005140",
+              background: "#f7f9fb",
+              error: "#ba1a1a",
+              outline: "#787586",
+              "on-error-container": "#93000a",
+              "on-primary": "#ffffff",
+              "primary-fixed-dim": "#c6bfff",
+              "surface-tint": "#5847d2",
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+            spacing: {
+              "margin-desktop": "2rem",
+              "space-md": "1rem",
+              "space-xl": "2rem",
+              "space-lg": "1.5rem",
+              gutter: "1rem",
+              margin: "1rem",
+              "space-sm": "0.5rem",
+              "gutter-desktop": "1.5rem",
+              "space-xs": "0.25rem",
+            },
+            fontFamily: {
+              "headline-sm": ["Plus Jakarta Sans"],
+              "headline-lg": ["Plus Jakarta Sans"],
+              "label-sm": ["Inter"],
+              "code-scanner": ["Inter"],
+              "body-md": ["Inter"],
+              "headline-xl": ["Plus Jakarta Sans"],
+              "headline-md": ["Plus Jakarta Sans"],
+              "label-md": ["Inter"],
+              "body-sm": ["Inter"],
+              "label-lg": ["Inter"],
+              "body-lg": ["Inter"],
+            },
+            fontSize: {
+              "headline-sm": [
+                "16px",
+                { lineHeight: "24px", fontWeight: "600" },
+              ],
+              "headline-lg": [
+                "24px",
+                { lineHeight: "32px", fontWeight: "700" },
+              ],
+              "label-sm": ["11px", { lineHeight: "14px", fontWeight: "600" }],
+              "code-scanner": [
+                "13px",
+                { lineHeight: "18px", fontWeight: "500" },
+              ],
+              "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+              "headline-xl": [
+                "36px",
+                { lineHeight: "44px", fontWeight: "700" },
+              ],
+              "headline-md": [
+                "20px",
+                { lineHeight: "28px", fontWeight: "600" },
+              ],
+              "label-md": ["12px", { lineHeight: "16px", fontWeight: "600" }],
+              "body-sm": ["12px", { lineHeight: "18px", fontWeight: "400" }],
+              "label-lg": ["14px", { lineHeight: "20px", fontWeight: "600" }],
+              "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://unpkg.com/html5-qrcode"></script>
+  </head>
+  <body
+    class="bg-surface font-body-md text-on-surface min-h-screen antialiased"
+  >
+    <!-- HEADER -->
+    <header
+      class="fixed top-0 inset-x-0 z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"
+    >
+      <div
+        class="h-16 max-w-lg mx-auto px-margin flex items-center justify-between gap-space-sm"
+      >
+        <div class="flex flex-col min-w-0 flex-1">
+          <span
+            class="font-label-sm text-label-sm text-on-surface-variant truncate uppercase tracking-wider"
+          >
+            PresensiHub • Absensi Workshop
+          </span>
+          <div class="flex items-center gap-space-xs mt-0.5">
+            <span
+              id="syncDot"
+              class="w-2 h-2 rounded-full bg-outline inline-block"
+            ></span>
+            <span
+              id="syncText"
+              class="font-label-md text-label-md text-on-surface-variant font-semibold"
+            >
+              Menghubungkan…
+            </span>
+          </div>
+        </div>
+        <button
+          id="btnRefresh"
+          type="button"
+          aria-label="Muat ulang data"
+          class="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors"
+        >
+          <span class="material-symbols-outlined text-[22px]">sync</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-main max-w-lg mx-auto w-full px-margin">
+      <!-- ================= VIEW: SCAN ================= -->
+      <section id="view-scan" class="flex flex-col gap-space-md pt-space-md">
+        <!-- Session meta -->
+        <div
+          class="flex items-center justify-between bg-surface-container-lowest p-space-sm rounded-xl shadow-sm"
+        >
+          <div class="flex items-center gap-space-xs min-w-0">
+            <span
+              class="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse shrink-0"
+            ></span>
+            <span
+              class="font-label-sm text-label-sm text-secondary truncate font-semibold uppercase tracking-wider"
+            >
+              Auto-sync 30s
+            </span>
+            <span class="text-on-surface-variant font-label-sm">•</span>
+            <span
+              class="font-label-sm text-label-sm text-on-surface-variant truncate"
+              >LockService aktif</span
+            >
+          </div>
+          <div
+            class="flex items-center gap-space-xs shrink-0 bg-surface-container-low px-space-sm py-1 rounded-full"
+          >
+            <span class="material-symbols-outlined text-[15px] text-primary"
+              >schedule</span
+            >
+            <span
+              id="clockDisplay"
+              class="font-label-md text-label-md text-on-surface font-semibold"
+              >--:--:-- WIB</span
+            >
+          </div>
+        </div>
+
+        <!-- Camera viewfinder -->
+        <div
+          class="relative w-full rounded-2xl overflow-hidden bg-inverse-surface shadow-xl aspect-[4/5] max-h-[460px] select-none"
+        >
+          <div id="reader" class="absolute inset-0"></div>
+
+          <div
+            class="relative z-10 h-full w-full flex flex-col items-center justify-between p-space-md pointer-events-none"
+          >
+            <!-- Top overlay -->
+            <div class="w-full flex items-center justify-between">
+              <div
+                class="flex items-center gap-1.5 bg-inverse-surface/80 backdrop-blur-md px-3 py-1.5 rounded-full"
+              >
+                <span
+                  id="scanPulse"
+                  class="w-2 h-2 rounded-full bg-outline"
+                ></span>
+                <span
+                  id="scanState"
+                  class="font-label-sm text-label-sm text-on-primary-container tracking-wide font-medium"
+                >
+                  Kamera nonaktif
+                </span>
+              </div>
+            </div>
+
+            <!-- Reticle -->
+            <div
+              class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center my-auto"
+            >
+              <div
+                class="absolute top-0 left-0 w-8 h-8 rounded-tl-xl border-t-4 border-l-4 border-primary-container"
+              ></div>
+              <div
+                class="absolute top-0 right-0 w-8 h-8 rounded-tr-xl border-t-4 border-r-4 border-primary-container"
+              ></div>
+              <div
+                class="absolute bottom-0 left-0 w-8 h-8 rounded-bl-xl border-b-4 border-l-4 border-primary-container"
+              ></div>
+              <div
+                class="absolute bottom-0 right-0 w-8 h-8 rounded-br-xl border-b-4 border-r-4 border-primary-container"
+              ></div>
+              <div class="w-6 h-6 flex items-center justify-center opacity-60">
+                <div class="w-full h-0.5 bg-primary-fixed"></div>
+                <div class="h-full w-0.5 bg-primary-fixed absolute"></div>
+              </div>
+              <div
+                class="scan-laser absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-primary-container to-transparent shadow-[0_0_12px_#6c5ce7]"
+              ></div>
+              <div
+                class="absolute -bottom-8 px-3 py-1 rounded-full bg-inverse-surface/90 text-on-primary-container font-label-sm text-label-sm tracking-wide whitespace-nowrap shadow-md"
+              >
+                Arahkan QR tiket (15 – 30 cm)
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div
+              class="relative z-10 w-full flex items-center justify-between gap-space-sm pt-space-xs pointer-events-auto"
+            >
+              <button
+                id="btnFlash"
+                type="button"
+                class="flex-1 h-11 px-space-sm rounded-xl bg-white/15 backdrop-blur-md text-white flex items-center justify-center gap-1.5 active:bg-white/30 transition-all"
+              >
+                <span class="material-symbols-outlined text-[19px]"
+                  >flash_on</span
+                >
+                <span class="font-label-md text-label-md">Senter</span>
+              </button>
+              <button
+                id="btnShutter"
+                type="button"
+                aria-label="Mulai atau hentikan scan"
+                class="w-[52px] h-[52px] min-w-[52px] rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shadow-lg active:scale-90 transition-transform"
+              >
+                <span
+                  id="shutterIcon"
+                  class="material-symbols-outlined text-[26px]"
+                  >play_arrow</span
+                >
+              </button>
+              <button
+                id="btnLens"
+                type="button"
+                class="flex-1 h-11 px-space-sm rounded-xl bg-white/15 backdrop-blur-md text-white flex items-center justify-center gap-1.5 active:bg-white/30 transition-all"
+              >
+                <span class="material-symbols-outlined text-[19px]"
+                  >cameraswitch</span
+                >
+                <span id="lensLabel" class="font-label-md text-label-md"
+                  >Belakang</span
+                >
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status -->
+        <div
+          id="scanStatus"
+          class="text-center text-body-sm rounded-xl px-3 py-2.5 bg-surface-container-low text-on-surface-variant transition-colors"
+        >
+          Klik tombol ▶ untuk mulai scan
+        </div>
+
+        <!-- Verified card -->
+        <div
+          id="verifiedCard"
+          hidden
+          class="w-full bg-surface-container-lowest rounded-2xl p-space-md shadow-md flex flex-col gap-space-sm"
+        >
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-space-xs">
+              <div
+                class="w-7 h-7 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed"
+              >
+                <span class="material-symbols-outlined text-[18px]"
+                  >verified</span
+                >
+              </div>
+              <span class="font-headline-sm text-headline-sm text-secondary"
+                >Absen Terverifikasi!</span
+              >
+            </div>
+            <span
+              class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold"
+            >
+              Cooldown 2s
+            </span>
+          </div>
+          <div
+            class="flex items-center gap-space-md bg-surface-container-low p-space-sm rounded-xl"
+          >
+            <div
+              id="vInitial"
+              class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed font-headline-sm text-headline-sm shrink-0"
+            >
+              --
+            </div>
+            <div class="flex flex-col min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <h2
+                  id="vNama"
+                  class="font-headline-sm text-headline-sm text-on-surface truncate"
+                >
+                  -
+                </h2>
+                <span
+                  id="vJam"
+                  class="font-label-sm text-label-sm text-secondary font-semibold shrink-0"
+                  >-</span
+                >
+              </div>
+              <div
+                class="flex items-center gap-space-xs mt-0.5 text-on-surface-variant font-code-scanner text-code-scanner"
+              >
+                <span id="vNim">NIM: -</span>
+                <span>•</span>
+                <span id="vId" class="truncate">-</span>
+              </div>
+            </div>
+          </div>
+          <div
+            class="flex items-center justify-between pt-space-xs text-on-surface-variant font-label-sm text-label-sm"
+          >
+            <div class="flex items-center gap-1 text-secondary">
+              <span class="material-symbols-outlined text-[16px]"
+                >cloud_done</span
+              >
+              <span>Tersimpan di Google Sheets</span>
+            </div>
+            <span
+              id="vLatency"
+              class="font-code-scanner text-code-scanner text-primary font-medium"
+              >-</span
+            >
+          </div>
+        </div>
+
+        <!-- Metrics -->
+        <div class="grid grid-cols-4 gap-space-xs">
+          <div
+            class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col items-center justify-center text-center"
+          >
+            <span class="font-label-sm text-label-sm text-on-surface-variant"
+              >Total</span
+            >
+            <span
+              id="statTotal"
+              class="font-headline-md text-headline-md text-on-surface mt-0.5"
+              >0</span
+            >
+            <span
+              class="font-label-sm text-label-sm text-on-surface-variant mt-0.5"
+              >Peserta</span
+            >
+          </div>
+          <div
+            class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col items-center justify-center text-center"
+          >
+            <span
+              class="font-label-sm text-label-sm text-secondary font-semibold"
+              >Hadir</span
+            >
+            <span
+              id="statHadir"
+              class="font-headline-md text-headline-md text-secondary mt-0.5"
+              >0</span
+            >
+            <span
+              class="font-label-sm text-label-sm text-secondary font-semibold mt-0.5"
+              >Tercatat</span
+            >
+          </div>
+          <div
+            class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col items-center justify-center text-center"
+          >
+            <span
+              class="font-label-sm text-label-sm text-tertiary font-semibold"
+              >Sisa</span
+            >
+            <span
+              id="statBelum"
+              class="font-headline-md text-headline-md text-tertiary mt-0.5"
+              >0</span
+            >
+            <span
+              class="font-label-sm text-label-sm text-on-surface-variant mt-0.5"
+              >Pending</span
+            >
+          </div>
+          <div
+            class="bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col items-center justify-center text-center"
+          >
+            <span class="font-label-sm text-label-sm text-primary font-semibold"
+              >Rasio</span
+            >
+            <span
+              id="statPercent"
+              class="font-headline-md text-headline-md text-primary mt-0.5"
+              >0%</span
+            >
+            <span
+              class="font-label-sm text-label-sm text-primary font-semibold mt-0.5"
+              >Kehadiran</span
+            >
+          </div>
+        </div>
+
+        <!-- Manual fallback -->
+        <div
+          class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-space-sm"
+        >
+          <div class="flex items-center justify-between">
+            <label
+              for="manualId"
+              class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-1.5"
+            >
+              <span class="material-symbols-outlined text-[19px] text-primary"
+                >keyboard</span
+              >
+              Fallback Input Manual
+            </label>
+            <span class="font-label-sm text-label-sm text-on-surface-variant"
+              >Jika QR buram</span
+            >
+          </div>
+          <div class="flex items-center gap-space-xs">
+            <div class="relative flex-1">
+              <input
+                id="manualId"
+                type="text"
+                autocomplete="off"
+                autocapitalize="characters"
+                class="w-full h-12 pl-3 pr-9 rounded-xl bg-surface-container-low text-on-surface font-body-lg text-body-lg focus:outline-none focus:bg-surface-container-lowest shadow-inner transition-colors uppercase placeholder:normal-case"
+                placeholder="Masukkan NIM atau ID tiket..."
+              />
+              <button
+                id="btnClearManual"
+                type="button"
+                aria-label="Hapus input"
+                class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface"
+              >
+                <span class="material-symbols-outlined text-[18px]"
+                  >cancel</span
+                >
+              </button>
+            </div>
+            <button
+              id="btnManual"
+              type="button"
+              class="h-12 px-space-md rounded-xl bg-primary text-on-primary font-label-lg text-label-lg active:scale-95 transition-transform flex items-center justify-center gap-1 shrink-0 shadow-sm"
+            >
+              <span>Absen</span>
+              <span class="material-symbols-outlined text-[18px]">check</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live stream -->
+        <div class="flex flex-col gap-space-xs pb-space-sm">
+          <div
+            class="flex items-center justify-between px-space-xs pt-space-xs"
+          >
+            <div class="flex items-center gap-2">
+              <span class="relative flex h-2.5 w-2.5">
+                <span
+                  class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"
+                ></span>
+                <span
+                  class="relative inline-flex rounded-full h-2.5 w-2.5 bg-secondary"
+                ></span>
+              </span>
+              <h3 class="font-headline-sm text-headline-sm text-on-surface">
+                Riwayat Presensi Langsung
+              </h3>
+            </div>
+            <span class="font-label-sm text-label-sm text-on-surface-variant"
+              >Terbaru</span
+            >
+          </div>
+          <div id="recentScans" class="flex flex-col gap-space-xs"></div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW: PESERTA ================= -->
+      <section
+        id="view-peserta"
+        hidden
+        class="flex flex-col gap-space-md pt-space-md"
+      >
+        <div class="relative">
+          <span
+            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant"
+            >search</span
+          >
+          <input
+            id="searchBox"
+            type="text"
+            autocomplete="off"
+            class="w-full h-12 pl-10 pr-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-lg text-body-lg focus:outline-none shadow-sm"
+            placeholder="Cari nama / NIM / ID..."
+          />
+        </div>
+
+        <div class="flex items-center justify-between px-space-xs">
+          <h2 class="font-headline-sm text-headline-sm text-on-surface">
+            Daftar Peserta
+          </h2>
+          <span
+            id="pesertaCount"
+            class="font-label-sm text-label-sm text-on-surface-variant"
+            >0 peserta</span
+          >
+        </div>
+
+        <div id="tabelPeserta" class="flex flex-col gap-space-xs pb-space-sm">
+          <div
+            class="bg-surface-container-lowest rounded-xl p-space-md text-center text-on-surface-variant font-body-sm"
+          >
+            Memuat data...
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW: PENGATURAN ================= -->
+      <section
+        id="view-pengaturan"
+        hidden
+        class="flex flex-col gap-space-md pt-space-md pb-space-sm"
+      >
+        <div
+          class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-space-sm"
+        >
+          <h2 class="font-headline-sm text-headline-sm text-on-surface">
+            Status Sinkronisasi
+          </h2>
+          <div class="flex items-center justify-between">
+            <span class="font-body-sm text-body-sm text-on-surface-variant"
+              >Koneksi</span
+            >
+            <span
+              id="syncTextSetting"
+              class="font-label-md text-label-md text-on-surface-variant font-semibold"
+              >Menghubungkan…</span
+            >
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-body-sm text-body-sm text-on-surface-variant"
+              >Terakhir sync</span
+            >
+            <span
+              id="lastSync"
+              class="font-label-md text-label-md text-on-surface"
+              >-</span
+            >
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-body-sm text-body-sm text-on-surface-variant"
+              >Total peserta</span
+            >
+            <span
+              id="settingTotal"
+              class="font-label-md text-label-md text-on-surface"
+              >0</span
+            >
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-body-sm text-body-sm text-on-surface-variant"
+              >Sudah hadir</span
+            >
+            <span
+              id="settingHadir"
+              class="font-label-md text-label-md text-secondary"
+              >0</span
+            >
+          </div>
+          <button
+            id="btnRefreshSetting"
+            type="button"
+            class="mt-space-xs h-12 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg active:scale-95 transition-transform flex items-center justify-center gap-1.5"
+          >
+            <span class="material-symbols-outlined text-[20px]">sync</span>
+            <span>Refresh Sekarang</span>
+          </button>
+        </div>
+
+        <div
+          class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-space-sm"
+        >
+          <h2 class="font-headline-sm text-headline-sm text-on-surface">
+            Koneksi API
+          </h2>
+          <code
+            id="apiUrl"
+            class="block break-all text-body-sm font-code-scanner text-on-surface-variant bg-surface-container-low rounded-lg p-2"
+          ></code>
+          <p class="font-body-sm text-body-sm text-on-surface-variant">
+            Data diambil otomatis setiap 30 detik. Absen dikirim langsung ke
+            Google Sheets.
+          </p>
+        </div>
+
+        <p
+          class="text-center font-label-sm text-label-sm text-on-surface-variant"
+        >
+          PresensiHub • v2.0
+        </p>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav
+      class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.04)]"
+    >
+      <div
+        class="max-w-lg mx-auto flex justify-around items-center h-16 px-space-sm"
+      >
+        <button
+          type="button"
+          class="nav-btn active min-w-[44px] min-h-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 transition-all"
+          data-view="scan"
+          aria-current="page"
+        >
+          <span class="material-symbols-outlined text-[24px]"
+            >qr_code_scanner</span
+          >
+          <span class="font-label-md text-label-md">Scanner</span>
+        </button>
+        <button
+          type="button"
+          class="nav-btn min-w-[44px] min-h-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 transition-all"
+          data-view="peserta"
+        >
+          <span class="material-symbols-outlined text-[24px]">group</span>
+          <span class="font-label-md text-label-md">Peserta</span>
+        </button>
+        <button
+          type="button"
+          class="nav-btn min-w-[44px] min-h-[44px] flex-1 flex flex-col items-center justify-center gap-0.5 transition-all"
+          data-view="pengaturan"
+        >
+          <span class="material-symbols-outlined text-[24px]">tune</span>
+          <span class="font-label-md text-label-md">Pengaturan</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- MODAL QR -->
+    <div id="qrModal" class="qr-modal fixed inset-0 z-[100] bg-black/85 p-4">
+      <div
+        class="bg-white text-gray-900 rounded-2xl p-6 text-center w-full max-w-sm max-h-[92dvh] overflow-y-auto m-auto"
+      >
+        <h3 class="font-headline-md text-headline-md mb-1">QR Peserta</h3>
+        <p id="qrNama" class="text-body-md text-gray-600 mb-4 break-words"></p>
+        <img
+          id="qrImg"
+          alt="QR peserta"
+          class="w-full max-w-[280px] aspect-square object-contain mx-auto"
+        />
+        <button
+          id="btnTutupQR"
+          type="button"
+          class="mt-5 w-full h-11 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg active:scale-95 transition-transform"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

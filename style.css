@@ -1,0 +1,120 @@
+/* Sisa CSS yang tidak bisa/diperlukan di luar Tailwind */
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+}
+
+html {
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.app-main {
+  padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+}
+
+.material-symbols-outlined {
+  font-variation-settings:
+    "FILL" 0,
+    "wght" 400,
+    "GRAD" 0,
+    "opsz" 24;
+  vertical-align: middle;
+}
+
+/* ---- Kamera (html5-qrcode) ---- */
+#reader {
+  background: #000;
+}
+
+#reader video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+
+#reader__scan_region {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#reader__dashboard,
+#qr-shaded-region,
+#reader__scan_region img {
+  display: none !important;
+}
+
+/* ---- Animasi garis scan ---- */
+@keyframes scanline {
+  0%,
+  100% {
+    top: 8%;
+  }
+  50% {
+    top: 92%;
+  }
+}
+
+.scan-laser {
+  top: 8%;
+  animation: scanline 2.4s ease-in-out infinite;
+}
+
+/* ---- Navigasi bawah ---- */
+.nav-btn {
+  color: #474554;
+}
+
+.nav-btn.active {
+  color: #5341cd;
+  font-weight: 700;
+}
+
+/* ---- Tombol senter aktif ---- */
+#btnFlash.torch-on {
+  background: #ffdcc2;
+  color: #2e1500;
+}
+
+/* ---- Modal QR ---- */
+.qr-modal {
+  display: none;
+}
+
+.qr-modal.active {
+  display: flex;
+}
+
+/* ---- Hormati preferensi mengurangi animasi ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
